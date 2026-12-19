@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { createBooking } from '../lib/bookings'
 import {
   getAvailableSlots,
   getBusinessDetail,
@@ -8,7 +9,7 @@ import {
 } from '../lib/queries'
 import { formatDuration, formatPrice, formatTime } from '../lib/types'
 import type { Business, Provider, Service } from '../lib/types'
-import { Button, Card, EmptyState, ErrorBanner, Field, Label, Spinner, Textarea } from '../components/ui'
+import { Button, Card, EmptyState, ErrorBanner, Field, Spinner, Textarea } from '../components/ui'
 
 interface Slot {
   start: string
@@ -109,22 +110,14 @@ export default function BookingPage() {
     setConfirming(true)
     setConfirmError('')
     try {
-      const res = await fetch('/api/book', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          businessId,
-          serviceId,
-          providerId,
-          startsAt: selectedSlot.start,
-          endsAt: selectedSlot.end,
-          notes,
-        }),
+      await createBooking({
+        businessId,
+        serviceId,
+        providerId,
+        startsAt: selectedSlot.start,
+        endsAt: selectedSlot.end,
+        notes,
       })
-      if (!res.ok) {
-        const body = await res.json().catch(() => null)
-        throw new Error(body?.error ?? `Booking failed (${res.status})`)
-      }
       navigate('/my-appointments', { state: { booked: true } })
     } catch (err) {
       setConfirmError(err instanceof Error ? err.message : 'Booking failed')
