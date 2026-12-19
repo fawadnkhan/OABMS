@@ -20,9 +20,10 @@
 
 ## Decisions, constraints & rationale
 
-- Environment supports web apps and Expo-based cross-platform mobile (single codebase, Android/iOS), not ASP.NET Core or Flutter; Supabase (PostgreSQL) replaces a custom API backend.
+- Environment supports web apps (Vite/React) and Expo-based cross-platform mobile (single codebase, Android/iOS), not ASP.NET Core or Flutter; Supabase (PostgreSQL) replaces a custom API backend.
 - Auth: email/password + Google social login; other providers (Apple/Facebook) possible later with developer account setup.
-- Payments: Stripe (checkout, deposits, refunds); cash-at-location as an option. JazzCash/Easypaisa/PayPal unsupported here.
+- Payments: Stripe required for online payments; Stripe secret key from the user's own Stripe account is needed before integration (see `.bolt/setup/stripe`). Card details handled via Stripe's hosted checkout — the app never touches card numbers. Cash-at-location remains an option; JazzCash/Easypaisa/PayPal unsupported here.
+- Current request: pre-payment model — booking is confirmed only after successful card payment; show price, receipts and refund management in the business dashboard.
 - Notifications: email confirmations/reminders built-in; push deferred to mobile phase.
 - Mobile apps share the same Supabase backend/database as web; deep links, biometric login, location-based search planned for mobile phase.
 - Multi-tenant data isolation, role-based access, and double-booking prevention enforced at database level.
@@ -30,8 +31,9 @@
 
 ## Open questions & assumptions
 
+- Stripe setup pending: awaiting user's Stripe secret key before payment implementation.
 - Exact business verticals/categories to support first (affects service taxonomy and search filters).
-- Assumed default currency PKR with localized formatting; confirm with user.
+- Assumed default currency PKR with localized formatting; confirm — also affects Stripe currency config.
 - Whether Arabic/other languages needed beyond English/Urdu later.
 - Push notification provider choice for Expo phase not yet decided.
 - Subscription plans for businesses (per spec) not yet scoped for MVP.
